@@ -1,5 +1,5 @@
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
+
 import { WebSocketServer } from 'ws';
 import http from 'http';
 import { spawn, ChildProcess } from 'child_process';
@@ -162,22 +162,9 @@ async function startServer() {
     });
   });
 
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: { server },
-      },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  }
+  app.get('/', (req, res) => {
+    res.send('YouTube Mobile Streamer Backend is running! Connect via WebSocket to /stream.');
+  });
 
   server.on('upgrade', (req, socket, head) => {
     let pathname: string;
